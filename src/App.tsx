@@ -31,12 +31,20 @@ import {
   pipeline, projects, resumeHref, skills, stats, type Category,
 } from '@/data'
 
-const FluidGlass = lazy(() => import('@/components/FluidGlass'))
-const LightRays = lazy(() => import('@/components/LightRays'))
-const LightPillar = lazy(() => import('@/components/LightPillar'))
-const Lightning = lazy(() => import('@/components/Lightning'))
-const ReflectiveCard = lazy(() => import('@/components/ReflectiveCard'))
-const SoftAurora = lazy(() => import('@/components/SoftAurora'))
+const load = {
+  FluidGlass: () => import('@/components/FluidGlass'),
+  LightRays: () => import('@/components/LightRays'),
+  LightPillar: () => import('@/components/LightPillar'),
+  Lightning: () => import('@/components/Lightning'),
+  ReflectiveCard: () => import('@/components/ReflectiveCard'),
+  SoftAurora: () => import('@/components/SoftAurora'),
+}
+const FluidGlass = lazy(load.FluidGlass)
+const LightRays = lazy(load.LightRays)
+const LightPillar = lazy(load.LightPillar)
+const Lightning = lazy(load.Lightning)
+const ReflectiveCard = lazy(load.ReflectiveCard)
+const SoftAurora = lazy(load.SoftAurora)
 const CORAL = '#ff6363'
 const SKY = '#63a1ff'
 const MINT = '#59d499'
@@ -73,7 +81,7 @@ function runCommand(item: CommandItem) {
 }
 
 /** Blurs and fades content in as it scrolls into view and out as it leaves, so sections hand off instead of cutting. */
-function ScrollFade({ children, className, blur = 14 }: { children: ReactNode; className?: string; blur?: number }) {
+function ScrollFade({ children, className, blur = 8 }: { children: ReactNode; className?: string; blur?: number }) {
   const ref = useRef<HTMLDivElement>(null)
   const reduce = useReducedMotion()
   const { scrollYProgress: enter } = useScroll({ target: ref, offset: ['start end', 'start 55%'] })
@@ -88,12 +96,16 @@ function ScrollFade({ children, className, blur = 14 }: { children: ReactNode; c
   )
 }
 
-/** Mounts a WebGL background only while its section is near the viewport, so only one or two GPU contexts live at once. */
+/** Mounts a WebGL background once its section comes within ~1.5 screens, then keeps it. Each one pauses itself when offscreen, and keeping it avoids rebuilding shaders on every scroll-back. */
 function Backdrop({ children, className, fade = true }: { children: ReactNode; className?: string; fade?: boolean }) {
   const ref = useRef<HTMLDivElement>(null)
   const [on, setOn] = useState(false)
   useEffect(() => {
-    const io = new IntersectionObserver(([e]) => setOn(e.isIntersecting), { rootMargin: '200px 0px' })
+    const io = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return
+      setOn(true)
+      io.disconnect()
+    }, { rootMargin: '150% 0px' })
     io.observe(ref.current!)
     return () => io.disconnect()
   }, [])
@@ -148,7 +160,7 @@ function Nav() {
 
   return (
     <header className="fixed inset-x-0 top-3 z-50 px-3">
-      <nav aria-label="Main" className="mx-auto flex max-w-5xl items-center gap-2 rounded-full border bg-background/60 py-1.5 pr-1.5 pl-4 shadow-2xl shadow-black/40 backdrop-blur-xl">
+      <nav aria-label="Main" className="mx-auto flex max-w-5xl items-center gap-2 rounded-full border bg-background/60 py-1.5 pr-1.5 pl-4 shadow-2xl shadow-black/40 backdrop-blur-md">
         <a href="#top" className="flex shrink-0 items-center gap-2 font-mono text-sm" aria-label="Chinmay Sharma, home">
           <span className="size-2.5 rotate-45 rounded-[3px] bg-coral shadow-[0_0_12px_#ff6363]" />
           <span className="hidden sm:inline">chinmay.sh</span>
@@ -181,12 +193,12 @@ function Hero() {
   return (
     <section id="top" className="relative isolate flex min-h-svh items-center overflow-hidden">
       <Backdrop fade={false}>
-        <LightRays raysOrigin="top-center" raysColor={CORAL} raysSpeed={0.7} lightSpread={1} rayLength={2.6} intensity={1.15} mouseInfluence={0.06} />
+        <LightRays raysOrigin="top-center" raysColor={CORAL} raysSpeed={0.7} lightSpread={1} rayLength={2.6} intensity={1.15} mouseInfluence={0.06} maxDevicePixelRatio={1} />
       </Backdrop>
       <div className="pointer-events-none absolute inset-x-0 bottom-0 -z-[5] h-1/3 bg-gradient-to-b from-transparent to-background" />
 
       <ScrollFade className="mx-auto flex w-full max-w-5xl flex-col items-center px-4 pt-32 pb-20 text-center">
-        <Badge variant="outline" className="mb-8 gap-2 rounded-full border-mint/30 bg-background/60 px-3 py-1 font-mono text-[11px] backdrop-blur">
+        <Badge variant="outline" className="mb-8 gap-2 rounded-full border-mint/30 bg-background/80 px-3 py-1 font-mono text-[11px]">
           <span className="size-1.5 animate-pulse rounded-full bg-mint" />
           <ShinyText text="Open to AI systems & infrastructure roles" color="#9c9c9d" shineColor="#ffffff" speed={3} />
         </Badge>
@@ -213,7 +225,7 @@ function Hero() {
           <StarBorder as="a" href={resumeHref()} color={CORAL} radius={999} className="text-sm">
             <Mail className="size-4" /> Hire me
           </StarBorder>
-          <Button size="lg" variant="outline" className="h-12 rounded-full bg-background/60 px-6 backdrop-blur" asChild>
+          <Button size="lg" variant="outline" className="h-12 rounded-full bg-background/80 px-6" asChild>
             <a href={`tel:${PHONE}`}><Phone className="text-coral" /> Call my AI voice agent</a>
           </Button>
         </div>
@@ -244,7 +256,7 @@ function Chapter() {
     >
       <div className="grid w-full max-w-5xl grid-cols-2 gap-4 text-left lg:grid-cols-4">
         {stats.map((s) => (
-          <div key={s.label} className="rounded-2xl border border-white/10 bg-black/50 p-5 backdrop-blur-md">
+          <div key={s.label} className="rounded-2xl border border-white/10 bg-black/70 p-5">
             <CountUp to={s.to} prefix={s.prefix} suffix={s.suffix} className="text-3xl font-semibold tracking-tight text-white sm:text-5xl" />
             <p className="mt-2 text-sm text-white/70">{s.label}</p>
           </div>
@@ -264,7 +276,7 @@ function Projects() {
       bg={<LightPillar topColor={CORAL} bottomColor="#7b5cff" intensity={0.9} glowAmount={0.004} pillarWidth={3.5} quality="medium" interactive={false} className="opacity-70" />}
     >
       <Tabs value={filter} onValueChange={(v) => setFilter(v as typeof filter)} className="mb-8 overflow-x-auto overflow-y-hidden [scrollbar-width:none]">
-        <TabsList className="bg-background/60 backdrop-blur">
+        <TabsList className="bg-background/85">
           {filters.map((f) => <TabsTrigger key={f.value} value={f.value}>{f.label}</TabsTrigger>)}
         </TabsList>
       </Tabs>
@@ -280,7 +292,7 @@ function Projects() {
               transition={{ duration: 0.3, ease: [0.23, 1, 0.32, 1] }}
               className={p.featured ? 'lg:col-span-1' : ''}
             >
-              <PixelCard colors={[CORAL, '#ff9a6b', '#7b5cff']} radius={20} opacity={0.35} gap={7} className="border border-white/10 bg-background/70 backdrop-blur-md">
+              <PixelCard colors={[CORAL, '#ff9a6b', '#7b5cff']} radius={20} opacity={0.35} gap={7} className="border border-white/10 bg-background/85">
                 <div className="flex h-full flex-col gap-4 p-6">
                   <div className="flex items-center justify-between gap-2">
                     <Badge variant="secondary" className="font-mono text-[11px]">{p.badge}</Badge>
@@ -308,12 +320,12 @@ function Projects() {
 }
 
 function VoiceAI() {
-  const glass = 'rounded-3xl border border-sky-300/15 bg-[#02193b]/40 p-6 shadow-[0_0_80px_-20px_rgba(99,161,255,0.35)] backdrop-blur-xl sm:p-8'
+  const glass = 'rounded-3xl border border-sky-300/15 bg-[#04132a]/80 p-6 shadow-[0_0_80px_-20px_rgba(99,161,255,0.35)] sm:p-8'
   return (
     <Section
       id="voice-ai" accent={SKY} eyebrow="02 · Real-time telephony" title="An AI agent on a real phone line"
       sub="The phone network wired to low-latency AI: SIP trunking, WebRTC audio and conversation design. It's live. Call it."
-      bg={<Lightning color={SKY} bolts={2} spread={0.6} intensity={0.8} opacity={0.55} />}
+      bg={<Lightning color={SKY} bolts={2} spread={0.6} intensity={0.8} opacity={0.55} dpr={1} />}
     >
       <div className="grid gap-4 lg:grid-cols-[1.1fr_1fr]">
         <div className={cn(glass, 'flex flex-col justify-between gap-8')}>
@@ -368,7 +380,7 @@ function VoiceAI() {
 }
 
 function Experience() {
-  const glass = 'rounded-3xl border border-white/10 bg-background/45 p-6 backdrop-blur-xl sm:p-8'
+  const glass = 'rounded-3xl border border-white/10 bg-background/75 p-6 sm:p-8'
   return (
     <Section
       id="experience" accent={MINT} eyebrow="03 · Career" title="Where I've run production"
@@ -479,7 +491,7 @@ function Connect() {
     <section id="connect" ref={ref} className="relative isolate overflow-hidden">
       <Crosshair containerRef={ref} color={CORAL} opacity={0.5} />
       <Backdrop className="relative z-0 h-[60svh] min-h-[380px]">
-        <FluidGlass text={"LET'S\nBUILD."} textColor="#ffffff" fontWeight={800} shape="torus" color={CORAL} />
+        <FluidGlass text={"LET'S\nBUILD."} textColor="#ffffff" fontWeight={800} shape="torus" color={CORAL} maxDevicePixelRatio={1.5} />
       </Backdrop>
 
       <ScrollFade className="relative mx-auto -mt-16 grid max-w-6xl items-center gap-10 px-4 pb-28 sm:px-6 lg:grid-cols-[auto_1fr]">
@@ -512,7 +524,7 @@ function Connect() {
                   <span className="truncate font-mono text-xs text-muted-foreground">{l.sub}</span>
                 </>
               )
-              const cls = 'group flex flex-col justify-between gap-6 rounded-2xl border bg-card/70 p-5 text-left backdrop-blur transition hover:-translate-y-0.5 hover:border-coral/40 active:scale-[0.98]'
+              const cls = 'group flex flex-col justify-between gap-6 rounded-2xl border bg-card/90 p-5 text-left transition hover:-translate-y-0.5 hover:border-coral/40 active:scale-[0.98]'
               return l.href ? (
                 <a key={l.title} href={l.href} className={cls} {...(l.href.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>{body}</a>
               ) : (
@@ -527,6 +539,12 @@ function Connect() {
 }
 
 export default function App() {
+  // Download every heavy chunk once the page is idle, so later sections don't wait on the network.
+  useEffect(() => {
+    const idle = window.requestIdleCallback ?? ((cb: () => void) => setTimeout(cb, 1200))
+    idle(() => Object.values(load).forEach((l) => l()))
+  }, [])
+
   return (
     <>
       <Nav />
