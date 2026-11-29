@@ -17,7 +17,7 @@ export const nav = [
 
 export const stats = [
   { title: 'Experience', to: 3, suffix: '+ yrs', label: 'Production engineering across CI/CD, Kubernetes and cloud' },
-  { title: 'Shipped', to: 7, suffix: '', label: 'Shipped systems: RAG, agent CLIs, voice, MCP, OCR, GitOps' },
+  { title: 'Shipped', to: 10, suffix: '', label: 'Shipped systems: RAG, agents, voice, MCP, model research, GitOps' },
   { title: 'Hardened', to: 50, suffix: '+', label: 'Enterprise servers hardened and patched' },
   { title: 'Latency', to: 500, prefix: '<', suffix: 'ms', label: 'Voice agent roundtrip on live SIP telephony' },
 ]
@@ -39,13 +39,14 @@ export const projects: {
   bullets: string[]
   tags: string[]
   cats: Category[]
+  links?: { label: string; href: string }[]
   featured?: boolean
 }[] = [
   {
     title: 'flareRAG',
     badge: 'Serverless RAG',
     stack: 'TypeScript · Cloudflare Workers · Pinecone · Voyage AI · R2',
-    desc: 'RAG search engine that turns document collections into a private MCP server on Cloudflare Workers, at zero server cost.',
+    desc: 'Turns any folder of documents into a private search engine for MCP clients, running on Cloudflare Workers at zero server cost.',
     bullets: [
       'Two-stage retrieval: Voyage AI embeddings into Pinecone, then dedup and reranking for precision.',
       'Multi-corpus: one codebase serves many collections with per-corpus config and server instances.',
@@ -53,13 +54,14 @@ export const projects: {
     ],
     tags: ['Cloudflare Workers', 'TypeScript', 'Pinecone', 'Voyage AI', 'R2', 'MCP'],
     cats: ['ai', 'infra'],
+    links: [{ label: 'GitHub', href: `${GITHUB}/flareRAG` }],
     featured: true,
   },
   {
     title: 'Kash',
     badge: 'Go CLI · Single binary',
     stack: 'Go · Docker · Hybrid GraphRAG · MCP · A2A',
-    desc: 'Open-source Go CLI that turns PDFs, Markdown and text into a deployable agent shipped as one small Docker image.',
+    desc: 'Go CLI that turns PDFs, Markdown and text into a deployable agent shipped as one small Docker image.',
     bullets: [
       'No Python or external vector DB: parsing and hybrid vector + graph retrieval in one Go binary.',
       'Three interfaces: OpenAI-compatible REST, an MCP server and Agent-to-Agent JSON-RPC.',
@@ -70,30 +72,88 @@ export const projects: {
     featured: true,
   },
   {
-    title: 'Voice AI Agents',
+    title: 'Voice Resume Agent',
     badge: 'Live telephony',
-    stack: 'LiveKit · Vapi · SIP (Zadarma) · WebRTC',
-    desc: 'Production voice agents on a live US number over a custom SIP trunk, holding low-latency real-time conversations.',
+    stack: 'Python · LiveKit Agents · Gemini Live · SIP',
+    desc: `A phone agent that answers questions about my background, live on ${PHONE_LABEL}.`,
     bullets: [
-      `Call the live test agent at ${PHONE_LABEL}, hosted on LiveKit.`,
-      'Conversation flows and prompting tuned to drop robotic cadence and handle interruptions.',
-      'Multi-turn state, latency work, hallucination checks, English / Hindi / Hinglish evaluation.',
+      'Realtime speech-to-speech on Gemini Live, with interruption handling and ai-coustics audio enhancement.',
+      'A gatekeeper agent detects English, Hindi or Hinglish, then hands the call to a specialist agent; the language carries over.',
+      'Guardrails: never gives out contact details or agrees to terms on my behalf, and takes messages instead.',
     ],
-    tags: ['LiveKit', 'Vapi', 'SIP Trunking', 'WebRTC', 'Prompting'],
+    tags: ['LiveKit', 'Gemini Live', 'SIP', 'Multi-agent', 'Python'],
     cats: ['voice', 'ai'],
+    links: [{ label: 'GitHub', href: `${GITHUB}/livekit-voice-agent` }],
+  },
+  {
+    title: 'Frostbite-30M',
+    badge: 'Model research',
+    stack: 'Python · PyTorch · CfC liquid networks · REINFORCE · DQN',
+    desc: 'A 29.4M-parameter edge model mixing self-attention with CfC liquid dynamics and a learned router that chooses Route, Skip or Halt per token.',
+    bullets: [
+      'After REINFORCE training, compute tracks difficulty: halt depth rises 2.36 → 4.98 from static to chaotic telemetry.',
+      'On LunarLander, only the learned mixture flies (−116 return); forced skip-all or route-all crash (−603, −678).',
+      'Trains on a single RTX 3060 in under 5 GiB of VRAM.',
+    ],
+    tags: ['PyTorch', 'CfC', 'Adaptive compute', 'RL', 'Gymnasium'],
+    cats: ['ai'],
+    links: [{ label: 'GitHub', href: `${GITHUB}/frostbite-30m` }],
+  },
+  {
+    title: 'opencode-bridge-mcp',
+    badge: 'Agent tooling',
+    stack: 'TypeScript · Node · MCP · OpenCode',
+    desc: 'An MCP server that lets Claude Code delegate coding tasks to OpenCode and read the actual answer back, not just a status.',
+    bullets: [
+      'Pure HTTP and SSE to the OpenCode service, so the Windows shell and argv-length bugs of CLI wrappers cannot happen.',
+      'opencode_wait returns the final assistant text, cost and tokens.',
+      'Restart-safe: state rebuilds from the service, behind six small, well-documented tools.',
+    ],
+    tags: ['TypeScript', 'MCP', 'Claude Code', 'OpenCode', 'SSE'],
+    cats: ['ai', 'infra'],
+    links: [{ label: 'GitHub', href: `${GITHUB}/opencode-bridge-mcp` }],
   },
   {
     title: 'MCP Servers & Edge Gateways',
     badge: 'Edge gateway',
-    stack: 'FastMCP · Python · MongoDB Vector · Cloudflare · Heroku · Koyeb',
+    stack: 'FastMCP · Python · MongoDB Vector · Cloudflare · Docker',
     desc: 'MCP servers and routing gateways that put many AI tools and vector stores behind a single endpoint.',
     bullets: [
-      'Pyjhora MCP and IndiaHikes MCP (FastMCP with a MongoDB vector store).',
-      'Cloudflare Workers gateways for auth, rate limiting and routing across MCP hosts.',
+      'PyJHora MCP: 26 typed Vedic-astrology tools on FastMCP, Dockerized behind Caddy TLS.',
+      'IndiaHikes MCP on FastMCP with a MongoDB vector store, plus Cloudflare Workers gateways for auth, rate limits and routing.',
       'Deployed across Koyeb, Heroku, Prefect Horizon and Cloudflare.',
     ],
-    tags: ['FastMCP', 'Python', 'MongoDB Vector', 'Cloudflare Workers', 'Koyeb'],
-    cats: ['ai', 'infra'],
+    tags: ['FastMCP', 'Python', 'MongoDB Vector', 'Cloudflare Workers', 'Docker'],
+    cats: ['ai', 'infra', 'devops'],
+    links: [{ label: 'PyJHora MCP', href: `${GITHUB}/pyjhora-mcp` }],
+  },
+  {
+    title: 'Fine-Tuning Showdown',
+    badge: 'LLM benchmark',
+    stack: 'Python · Transformers · PEFT · Unsloth · Qwen2-0.5B',
+    desc: 'A controlled benchmark of Full FT, LoRA, QLoRA and Prefix-Tuning on Qwen2-0.5B: same data, seed and recipe, only the method changes.',
+    bullets: [
+      'LoRA reaches 94% of full fine-tuning’s ROUGE-1 while training 1.75% of the weights, 34% faster with 43% less GPU memory.',
+      'QLoRA lands within about 0.01 of LoRA on every overlap metric despite 4-bit weights.',
+      'Scored on 13 automatic metrics across 954 test prompts.',
+    ],
+    tags: ['LoRA', 'QLoRA', 'PEFT', 'Unsloth', 'Qwen2'],
+    cats: ['ai'],
+    links: [{ label: 'GitHub', href: `${GITHUB}/finetuning-showdown` }],
+  },
+  {
+    title: 'Maya TTS on Modal',
+    badge: 'GPU serving',
+    stack: 'Python · Modal · MCP · Maya2 Native',
+    desc: 'Serves the Maya2 Native speech model as a remote MCP tool on Modal, with a public HTTPS URL and bearer auth.',
+    bullets: [
+      'L4 GPU with A10 fallback; scales to zero after 3 idle minutes and caps at one container to stay inside $30 a month.',
+      'Measured: about 4 s for a warm 6.6 s line, and four parallel lines in about 4 s.',
+      'Documents a real client limit: Python MCP SDKs reject replies over 1 MiB (about 16 s of audio).',
+    ],
+    tags: ['Modal', 'MCP', 'TTS', 'GPU', 'Python'],
+    cats: ['voice', 'ai', 'infra'],
+    links: [{ label: 'GitHub', href: `${GITHUB}/maya-tts-modal` }],
   },
   {
     title: 'Agentic Book OCR',
@@ -120,19 +180,6 @@ export const projects: {
     ],
     tags: ['Kubernetes', 'Helm', 'ArgoCD', 'Jenkins', 'Selenium Grid'],
     cats: ['devops', 'infra'],
-  },
-  {
-    title: 'satTrack',
-    badge: 'Orbital telemetry',
-    stack: 'React · Python · Flask · Skyfield · CelesTrak',
-    desc: 'Real-time satellite tracker and API that parses NASA TLE data to compute ground tracks and passes.',
-    bullets: [
-      'Orbital mechanics with Python Skyfield and CelesTrak ephemeris data.',
-      'Flask REST API with in-memory caching and trajectory interpolation.',
-      'React frontend showing satellite footprints and upcoming visible passes.',
-    ],
-    tags: ['Python', 'Skyfield', 'Flask', 'React', 'NASA TLE'],
-    cats: ['infra', 'devops'],
   },
 ]
 

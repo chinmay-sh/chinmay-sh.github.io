@@ -38,16 +38,16 @@ import activity from '@/github-activity.json'
 const load = {
   FluidGlass: () => import('@/components/FluidGlass'),
   Hyperspeed: () => import('@/components/Hyperspeed'),
-  LightRays: () => import('@/components/LightRays'),
-  LightPillar: () => import('@/components/LightPillar'),
+  Lightfall: () => import('@/components/Lightfall'),
+  Ferrofluid: () => import('@/components/Ferrofluid'),
   Lightning: () => import('@/components/Lightning'),
   ReflectiveCard: () => import('@/components/ReflectiveCard'),
   SoftAurora: () => import('@/components/SoftAurora'),
 }
 const FluidGlass = lazy(load.FluidGlass)
 const Hyperspeed = lazy(load.Hyperspeed)
-const LightRays = lazy(load.LightRays)
-const LightPillar = lazy(load.LightPillar)
+const Lightfall = lazy(load.Lightfall)
+const Ferrofluid = lazy(load.Ferrofluid)
 const Lightning = lazy(load.Lightning)
 const ReflectiveCard = lazy(load.ReflectiveCard)
 const SoftAurora = lazy(load.SoftAurora)
@@ -200,7 +200,7 @@ function Hero() {
   return (
     <section id="top" className="relative isolate flex min-h-svh items-center overflow-hidden">
       <Backdrop fade={false}>
-        <LightRays raysOrigin="top-center" raysColor={CORAL} raysSpeed={0.7} lightSpread={1} rayLength={2.6} intensity={1.15} mouseInfluence={0.06} maxDevicePixelRatio={1} />
+        <Lightfall colors={[CORAL, '#ffffff', '#ff9a6b']} backgroundColor="#3a1416" speed={0.3} density={0.6} holdToWarp={false} dpr={1} />
       </Backdrop>
       <div className="pointer-events-none absolute inset-x-0 bottom-0 -z-[5] h-1/3 bg-gradient-to-b from-transparent to-background" />
 
@@ -309,7 +309,7 @@ function Projects() {
     <Section
       id="projects" accent={CORAL} eyebrow="02 · Engineered systems" title="Things I've shipped"
       sub="Agents, RAG pipelines, telephony and cloud automation. Hover a card."
-      bg={<LightPillar topColor={CORAL} bottomColor="#7b5cff" intensity={0.9} glowAmount={0.004} pillarWidth={3.5} quality="medium" interactive={false} className="opacity-70" />}
+      bg={<Ferrofluid colors={[CORAL, '#7b5cff', '#ff9a6b']} opacity={0.75} mouseInteraction={false} clickPulse={false} dpr={1} />}
     >
       <Tabs value={filter} onValueChange={(v) => setFilter(v as typeof filter)} className="mb-8 overflow-x-auto overflow-y-hidden [scrollbar-width:none]">
         <TabsList className="bg-background/85">
@@ -345,6 +345,21 @@ function Projects() {
                   <div className="mt-auto flex flex-wrap gap-1.5 pt-2">
                     {p.tags.map((t) => <Badge key={t} variant="outline" className="bg-background/40 text-muted-foreground">{t}</Badge>)}
                   </div>
+                  {p.links && (
+                    <div className="flex flex-wrap gap-2 border-t border-white/10 pt-4">
+                      {p.links.map((l) => (
+                        <a
+                          key={l.href}
+                          href={l.href}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-background/60 px-3 py-1.5 text-xs font-medium transition-colors hover:border-coral/50 hover:text-coral [&_svg]:size-3.5"
+                        >
+                          <Code2 /> {l.label} <ArrowUpRight />
+                        </a>
+                      ))}
+                    </div>
+                  )}
                 </div>
               </PixelCard>
             </motion.div>
@@ -594,7 +609,7 @@ export default function App() {
         <Connect />
       </main>
       <footer className="border-t px-4 py-8 text-center font-mono text-xs text-muted-foreground">
-        © {new Date().getFullYear()} Chinmay Sharma · Built with shadcn/ui, React Bits and Kokonut UI · Press ⌘K to search
+        © {new Date().getFullYear()} Chinmay Sharma · Press ⌘K to search
       </footer>
       <Toaster theme="dark" position="bottom-center" />
     </>
