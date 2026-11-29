@@ -16,10 +16,10 @@ export const nav = [
 ]
 
 export const stats = [
-  { to: 3, suffix: '+ yrs', label: 'Production engineering across CI/CD, Kubernetes and cloud' },
-  { to: 7, suffix: '', label: 'Shipped systems: RAG, agent CLIs, voice, MCP, OCR, GitOps' },
-  { to: 50, suffix: '+', label: 'Enterprise servers hardened and patched' },
-  { to: 500, prefix: '<', suffix: 'ms', label: 'Voice agent roundtrip on live SIP telephony' },
+  { title: 'Experience', to: 3, suffix: '+ yrs', label: 'Production engineering across CI/CD, Kubernetes and cloud' },
+  { title: 'Shipped', to: 7, suffix: '', label: 'Shipped systems: RAG, agent CLIs, voice, MCP, OCR, GitOps' },
+  { title: 'Hardened', to: 50, suffix: '+', label: 'Enterprise servers hardened and patched' },
+  { title: 'Latency', to: 500, prefix: '<', suffix: 'ms', label: 'Voice agent roundtrip on live SIP telephony' },
 ]
 
 export type Category = 'ai' | 'voice' | 'infra' | 'devops'

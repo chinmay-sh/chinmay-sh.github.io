@@ -1,7 +1,7 @@
 import { Suspense, lazy, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } from 'motion/react'
 import {
-  Activity, ArrowRight, ArrowUpRight, AudioLines, BrainCircuit, Cloud, Code2, Copy, FileText, Hash, Mail, Phone, Workflow,
+  Activity, ArrowRight, Clock, Rocket, ShieldCheck, Zap, ArrowUpRight, AudioLines, BrainCircuit, Cloud, Code2, Copy, FileText, Hash, Mail, Phone, Workflow,
 } from 'lucide-react'
 import { toast } from 'sonner'
 
@@ -19,20 +19,25 @@ import FlipCard from '@/components/FlipCard'
 import GlassIcons from '@/components/GlassIcons'
 import PixelCard from '@/components/PixelCard'
 import RotatingText from '@/components/RotatingText'
-import ScrollExpand from '@/components/ScrollExpand'
 import ShinyText from '@/components/ShinyText'
 import StarBorder from '@/components/StarBorder'
 import TrueFocus from '@/components/TrueFocus'
 import ActionSearchBar, { type CommandItem } from '@/components/kokonutui/action-search-bar'
+import ActivityTerrain from '@/components/kokonutui/activity-terrain'
+import AppleActivityCard, { type ActivityData } from '@/components/kokonutui/apple-activity-card'
 import BackgroundPaths from '@/components/kokonutui/background-paths'
+import WidgetGrid, { type WidgetGridItem } from '@/components/kokonutui/bento-grid'
+import MetricCard from '@/components/kokonutui/metric-card'
 import SplitFlapText from '@/components/kokonutui/split-flap-text'
 import {
   EMAIL, GITHUB, LINKEDIN, PHONE, PHONE_LABEL, education, experience, filters, nav,
   pipeline, projects, resumeHref, skills, stats, type Category,
 } from '@/data'
+import activity from '@/github-activity.json'
 
 const load = {
   FluidGlass: () => import('@/components/FluidGlass'),
+  Hyperspeed: () => import('@/components/Hyperspeed'),
   LightRays: () => import('@/components/LightRays'),
   LightPillar: () => import('@/components/LightPillar'),
   Lightning: () => import('@/components/Lightning'),
@@ -40,6 +45,7 @@ const load = {
   SoftAurora: () => import('@/components/SoftAurora'),
 }
 const FluidGlass = lazy(load.FluidGlass)
+const Hyperspeed = lazy(load.Hyperspeed)
 const LightRays = lazy(load.LightRays)
 const LightPillar = lazy(load.LightPillar)
 const Lightning = lazy(load.Lightning)
@@ -49,6 +55,7 @@ const CORAL = '#ff6363'
 const SKY = '#63a1ff'
 const MINT = '#59d499'
 const VIOLET = '#a78bfa'
+const AMBER = '#ffb347'
 
 const copy = (text: string) =>
   navigator.clipboard
@@ -243,26 +250,55 @@ function Hero() {
   )
 }
 
-function Chapter() {
+// GitHub numbers, all derived from the snapshot that scripts/github-activity.mjs refreshes on every build.
+const counts = activity.map((d) => d.count)
+const sum = (xs: number[]) => xs.reduce((s, n) => s + n, 0)
+const totalContribs = sum(counts)
+const weeksActive = Array.from({ length: 52 }, (_, i) => sum(counts.slice(counts.length - (i + 1) * 7, counts.length - i * 7))).filter(Boolean).length
+const rings: ActivityData[] = [
+  { label: 'ACTIVE DAYS', color: AMBER, colorEnd: '#ffd08a', size: 200, current: counts.filter(Boolean).length, target: counts.length, unit: 'DAYS' },
+  { label: 'ACTIVE WEEKS', color: CORAL, colorEnd: '#ff9a9a', size: 156, current: weeksActive, target: 52, unit: 'WKS' },
+  // past 100% means a busier month than the one before
+  { label: 'LAST 30D VS PRIOR', color: SKY, colorEnd: '#9cc4ff', size: 112, current: sum(counts.slice(-30)), target: Math.max(1, sum(counts.slice(-60, -30))), unit: 'CONTRIB' },
+]
+const statIcons = [<Clock />, <Rocket />, <ShieldCheck />, <Zap />]
+const statWidgets: WidgetGridItem[] = stats.map((s, i) => ({
+  id: s.title,
+  title: s.title,
+  icon: statIcons[i],
+  defaultSpan: 3,
+  render: (size) => (
+    <div className="flex h-full flex-col justify-end">
+      <CountUp to={s.to} prefix={s.prefix} suffix={s.suffix} className={cn('font-semibold tracking-tight', size === 's' ? 'text-3xl' : 'text-4xl')} />
+      {size !== 's' && <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">{s.label}</p>}
+    </div>
+  ),
+}))
+
+function Telemetry() {
   return (
-    <ScrollExpand
-      useWindowScroll
-      src={`${import.meta.env.BASE_URL}systems.svg`}
-      alt="Diagram of the RAG and voice agent pipelines Chinmay built"
-      title="Production, not prototypes."
-      scrollHint="Scroll"
-      overlayScrim={0.75}
-      className="[--se-title-size:clamp(2.5rem,7vw,6rem)]"
+    <Section
+      id="telemetry" accent={AMBER} eyebrow="01 · Telemetry" title="Shipping, measured."
+      sub={`${totalContribs.toLocaleString('en-US')} GitHub contributions in the last year, refreshed daily. Spin the terrain, scrub the chart.`}
+      bg={<Hyperspeed tailColors={[CORAL, AMBER]} headColors={['#ffffff', SKY]} poleColors={[SKY]} interactive={false} />}
     >
-      <div className="grid w-full max-w-5xl grid-cols-2 gap-4 text-left lg:grid-cols-4">
-        {stats.map((s) => (
-          <div key={s.label} className="rounded-2xl border border-white/10 bg-black/70 p-5">
-            <CountUp to={s.to} prefix={s.prefix} suffix={s.suffix} className="text-3xl font-semibold tracking-tight text-white sm:text-5xl" />
-            <p className="mt-2 text-sm text-white/70">{s.label}</p>
-          </div>
-        ))}
+      <div className="grid gap-4 lg:grid-cols-2">
+        <ActivityTerrain className="min-w-0 max-w-none lg:col-span-2" data={counts} endDate={activity[activity.length - 1].date} title="GitHub activity" />
+        <MetricCard
+          className="min-w-0 max-w-none"
+          label="GitHub contributions"
+          segments={['Contributions']}
+          data={activity.map((d) => ({ date: d.date, parts: [d.count] }))}
+          events={[]}
+          periods={[30, 90, 180]}
+          defaultPeriod={90}
+          format="number"
+        />
+        <AppleActivityCard className="w-full min-w-0 max-w-none rounded-3xl border bg-card" title="Last 12 months" titleAs="h3" activities={rings} />
       </div>
-    </ScrollExpand>
+      <p className="mt-12 mb-3 font-mono text-xs tracking-widest text-muted-foreground uppercase">Headline numbers · drag or resize the tiles</p>
+      <WidgetGrid items={statWidgets} rowHeight={168} className="max-w-none" />
+    </Section>
   )
 }
 
@@ -271,7 +307,7 @@ function Projects() {
   const shown = projects.filter((p) => filter === 'all' || p.cats.includes(filter))
   return (
     <Section
-      id="projects" accent={CORAL} eyebrow="01 · Engineered systems" title="Things I've shipped"
+      id="projects" accent={CORAL} eyebrow="02 · Engineered systems" title="Things I've shipped"
       sub="Agents, RAG pipelines, telephony and cloud automation. Hover a card."
       bg={<LightPillar topColor={CORAL} bottomColor="#7b5cff" intensity={0.9} glowAmount={0.004} pillarWidth={3.5} quality="medium" interactive={false} className="opacity-70" />}
     >
@@ -323,7 +359,7 @@ function VoiceAI() {
   const glass = 'rounded-3xl border border-sky-300/15 bg-[#04132a]/80 p-6 shadow-[0_0_80px_-20px_rgba(99,161,255,0.35)] sm:p-8'
   return (
     <Section
-      id="voice-ai" accent={SKY} eyebrow="02 · Real-time telephony" title="An AI agent on a real phone line"
+      id="voice-ai" accent={SKY} eyebrow="03 · Real-time telephony" title="An AI agent on a real phone line"
       sub="The phone network wired to low-latency AI: SIP trunking, WebRTC audio and conversation design. It's live. Call it."
       bg={<Lightning color={SKY} bolts={2} spread={0.6} intensity={0.8} opacity={0.55} dpr={1} />}
     >
@@ -383,7 +419,7 @@ function Experience() {
   const glass = 'rounded-3xl border border-white/10 bg-background/75 p-6 sm:p-8'
   return (
     <Section
-      id="experience" accent={MINT} eyebrow="03 · Career" title="Where I've run production"
+      id="experience" accent={MINT} eyebrow="04 · Career" title="Where I've run production"
       sub="Automation, enterprise hardening and cloud reliability, in places where downtime costs money."
       bg={<SoftAurora color1={MINT} color2={SKY} brightness={0.8} speed={0.6} />}
     >
@@ -435,7 +471,7 @@ function Skills() {
   const setOne = (i: number, v: boolean) => setFlipped((f) => f.map((x, j) => (j === i ? v : x)))
   return (
     <Section
-      id="skills" accent={VIOLET} eyebrow="04 · Toolkit" title="The stack behind it"
+      id="skills" accent={VIOLET} eyebrow="05 · Toolkit" title="The stack behind it"
       sub="Six areas I work across. Tap an icon or a card to flip it and see the tools."
       bg={<BackgroundPaths className="h-full min-h-0 dark:bg-transparent dark:text-violet-400/70" count={36} angle={12}>{null}</BackgroundPaths>}
     >
@@ -512,7 +548,7 @@ function Connect() {
           </Suspense>
         </div>
         <div>
-          <p className="mb-3 font-mono text-xs tracking-[0.25em] text-coral uppercase">05 · Direct channel</p>
+          <p className="mb-3 font-mono text-xs tracking-[0.25em] text-coral uppercase">06 · Direct channel</p>
           <h2 className="text-4xl font-semibold tracking-tight text-balance sm:text-5xl">
             Need someone who can take it from idea to production? Let's talk.
           </h2>
@@ -550,7 +586,7 @@ export default function App() {
       <Nav />
       <main>
         <Hero />
-        <Chapter />
+        <Telemetry />
         <Projects />
         <VoiceAI />
         <Experience />
