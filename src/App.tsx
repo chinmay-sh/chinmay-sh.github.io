@@ -1,5 +1,5 @@
 import { Suspense, lazy, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
-import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } from 'motion/react'
+import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react'
 import {
   Activity, ArrowRight, Clock, Rocket, ShieldCheck, Zap, ArrowUpRight, AudioLines, BrainCircuit, Cloud, Code2, Copy, FileText, Hash, Mail, Phone, Workflow,
 } from 'lucide-react'
@@ -17,7 +17,6 @@ import Crosshair from '@/components/Crosshair'
 import DecryptedText from '@/components/DecryptedText'
 import FlipCard from '@/components/FlipCard'
 import GlassIcons from '@/components/GlassIcons'
-import PixelCard from '@/components/PixelCard'
 import RotatingText from '@/components/RotatingText'
 import ShinyText from '@/components/ShinyText'
 import StarBorder from '@/components/StarBorder'
@@ -26,6 +25,7 @@ import ActionSearchBar, { type CommandItem } from '@/components/kokonutui/action
 import ActivityTerrain from '@/components/kokonutui/activity-terrain'
 import AppleActivityCard, { type ActivityData } from '@/components/kokonutui/apple-activity-card'
 import BackgroundPaths from '@/components/kokonutui/background-paths'
+import CarouselCards from '@/components/kokonutui/carousel-cards'
 import WidgetGrid, { type WidgetGridItem } from '@/components/kokonutui/bento-grid'
 import MetricCard from '@/components/kokonutui/metric-card'
 import SplitFlapText from '@/components/kokonutui/split-flap-text'
@@ -302,69 +302,70 @@ function Telemetry() {
   )
 }
 
+function ProjectSlide({ p, index, total }: { p: (typeof projects)[number]; index: number; total: number }) {
+  return (
+    <article className="flex h-full flex-col gap-5 rounded-3xl border border-white/10 bg-[#0c0c10]/90 p-6 shadow-[0_30px_80px_-40px_rgba(255,99,99,0.45)] sm:p-7">
+      <div className="flex items-center justify-between gap-2">
+        <span className="font-mono text-xs text-coral">{String(index + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}</span>
+        <div className="flex gap-1.5">
+          {p.featured && <Badge className="font-mono text-[11px]">Featured</Badge>}
+          <Badge variant="secondary" className="font-mono text-[11px]">{p.badge}</Badge>
+        </div>
+      </div>
+      <div>
+        <h3 className="text-2xl font-semibold tracking-tight sm:text-3xl">{p.title}</h3>
+        <p className="mt-1.5 font-mono text-xs text-muted-foreground">{p.stack}</p>
+      </div>
+      <p className="text-sm text-pretty text-foreground/80">{p.desc}</p>
+      {/* only the centred card shows its bullets; the rail's scroll timeline fades them */}
+      <ul className="kokonutui-rail-details space-y-2 text-sm text-muted-foreground">
+        {p.bullets.map((b) => <li key={b} className="flex gap-2"><Dot />{b}</li>)}
+      </ul>
+      <div className="mt-auto flex flex-wrap gap-1.5">
+        {p.tags.map((t) => <Badge key={t} variant="outline" className="text-muted-foreground">{t}</Badge>)}
+      </div>
+      {p.links && (
+        <div className="flex flex-wrap gap-2 border-t border-white/10 pt-4">
+          {p.links.map((l) => (
+            <a
+              key={l.href}
+              href={l.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              draggable={false}
+              className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-background/60 px-3 py-1.5 text-xs font-medium transition-colors hover:border-coral/50 hover:text-coral [&_svg]:size-3.5"
+            >
+              <Code2 /> {l.label} <ArrowUpRight />
+            </a>
+          ))}
+        </div>
+      )}
+    </article>
+  )
+}
+
 function Projects() {
   const [filter, setFilter] = useState<'all' | Category>('all')
   const shown = projects.filter((p) => filter === 'all' || p.cats.includes(filter))
   return (
     <Section
       id="projects" accent={CORAL} eyebrow="02 · Engineered systems" title="Things I've shipped"
-      sub="Agents, RAG pipelines, telephony and cloud automation. Hover a card."
+      sub="Agents, RAG pipelines, telephony and model research. Flick, drag or use the arrows."
       bg={<Ferrofluid colors={[CORAL, '#7b5cff', '#ff9a6b']} opacity={0.75} mouseInteraction={false} clickPulse={false} dpr={1} />}
     >
-      <Tabs value={filter} onValueChange={(v) => setFilter(v as typeof filter)} className="mb-8 overflow-x-auto overflow-y-hidden [scrollbar-width:none]">
+      <Tabs value={filter} onValueChange={(v) => setFilter(v as typeof filter)} className="mb-2 overflow-x-auto overflow-y-hidden [scrollbar-width:none]">
         <TabsList className="bg-background/85">
           {filters.map((f) => <TabsTrigger key={f.value} value={f.value}>{f.label}</TabsTrigger>)}
         </TabsList>
       </Tabs>
-      <motion.div layout className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-        <AnimatePresence mode="popLayout" initial={false}>
-          {shown.map((p) => (
-            <motion.div
-              key={p.title}
-              layout
-              initial={{ opacity: 0, scale: 0.96, filter: 'blur(6px)' }}
-              animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }}
-              exit={{ opacity: 0, scale: 0.96, filter: 'blur(6px)' }}
-              transition={{ duration: 0.3, ease: [0.23, 1, 0.32, 1] }}
-              className={p.featured ? 'lg:col-span-1' : ''}
-            >
-              <PixelCard colors={[CORAL, '#ff9a6b', '#7b5cff']} radius={20} opacity={0.35} gap={7} className="border border-white/10 bg-background/85">
-                <div className="flex h-full flex-col gap-4 p-6">
-                  <div className="flex items-center justify-between gap-2">
-                    <Badge variant="secondary" className="font-mono text-[11px]">{p.badge}</Badge>
-                    {p.featured && <Badge className="font-mono text-[11px]">Featured</Badge>}
-                  </div>
-                  <div>
-                    <h3 className="text-2xl font-semibold tracking-tight">{p.title}</h3>
-                    <p className="mt-1 font-mono text-xs text-muted-foreground">{p.stack}</p>
-                  </div>
-                  <p className="text-sm text-pretty text-muted-foreground">{p.desc}</p>
-                  <ul className="space-y-2 text-sm text-foreground/85">
-                    {p.bullets.map((b) => <li key={b} className="flex gap-2"><Dot />{b}</li>)}
-                  </ul>
-                  <div className="mt-auto flex flex-wrap gap-1.5 pt-2">
-                    {p.tags.map((t) => <Badge key={t} variant="outline" className="bg-background/40 text-muted-foreground">{t}</Badge>)}
-                  </div>
-                  {p.links && (
-                    <div className="flex flex-wrap gap-2 border-t border-white/10 pt-4">
-                      {p.links.map((l) => (
-                        <a
-                          key={l.href}
-                          href={l.href}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-background/60 px-3 py-1.5 text-xs font-medium transition-colors hover:border-coral/50 hover:text-coral [&_svg]:size-3.5"
-                        >
-                          <Code2 /> {l.label} <ArrowUpRight />
-                        </a>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              </PixelCard>
-            </motion.div>
-          ))}
-        </AnimatePresence>
+      {/* remount per filter so the rail starts at the first card */}
+      <motion.div key={filter} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35, ease: [0.23, 1, 0.32, 1] }}>
+        <CarouselCards
+          title="Projects"
+          heading={false}
+          className="px-0 [--rail-card:min(84cqw,25rem)] @md/rail:[--rail-card:24rem] @3xl/rail:[--rail-card:27rem]"
+          slides={shown.map((p, i) => ({ id: p.title, content: <ProjectSlide p={p} index={i} total={shown.length} /> }))}
+        />
       </motion.div>
     </Section>
   )
