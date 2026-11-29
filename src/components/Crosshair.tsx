@@ -270,7 +270,7 @@ const Crosshair = ({
         brackets(x, y, w, h, 1);
         if (s.showCoordinates && state.target) {
           const box = state.target.getBoundingClientRect();
-          tag(`${Math.round(box.width)} × ${Math.round(box.height)}`, x + w / 2, y + h + 8, 'center');
+          tag(state.target.getAttribute('data-crosshair-label') ?? `${Math.round(box.width)} × ${Math.round(box.height)}`, x + w / 2, y + h + 8, 'center');
         }
       }
       state.pulses.forEach(pulse => {

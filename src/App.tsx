@@ -482,10 +482,10 @@ function Skills() {
 function Connect() {
   const ref = useRef<HTMLElement>(null)
   const links = [
-    { title: 'Copy email', sub: EMAIL, icon: <Copy />, onClick: () => copy(EMAIL) },
-    { title: 'Request resume', sub: 'AI systems or DevOps track', icon: <Mail />, href: resumeHref() },
-    { title: 'GitHub', sub: 'github.com/chinmay-sh', icon: <ArrowUpRight />, href: GITHUB },
-    { title: 'LinkedIn', sub: 'linkedin.com/in/chinmay001', icon: <ArrowUpRight />, href: LINKEDIN },
+    { title: 'Copy email', tag: 'EMAIL', sub: EMAIL, icon: <Copy />, onClick: () => copy(EMAIL) },
+    { title: 'Request resume', tag: 'RESUME', sub: 'AI systems or DevOps track', icon: <Mail />, href: resumeHref() },
+    { title: 'GitHub', tag: 'GITHUB', sub: 'github.com/chinmay-sh', icon: <ArrowUpRight />, href: GITHUB },
+    { title: 'LinkedIn', tag: 'LINKEDIN', sub: 'linkedin.com/in/chinmay001', icon: <ArrowUpRight />, href: LINKEDIN },
   ]
   return (
     <section id="connect" ref={ref} className="relative isolate overflow-hidden">
@@ -526,9 +526,9 @@ function Connect() {
               )
               const cls = 'group flex flex-col justify-between gap-6 rounded-2xl border bg-card/90 p-5 text-left transition hover:-translate-y-0.5 hover:border-coral/40 active:scale-[0.98]'
               return l.href ? (
-                <a key={l.title} href={l.href} className={cls} {...(l.href.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>{body}</a>
+                <a key={l.title} data-crosshair-label={l.tag} href={l.href} className={cls} {...(l.href.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>{body}</a>
               ) : (
-                <button key={l.title} type="button" onClick={l.onClick} className={cls}>{body}</button>
+                <button key={l.title} data-crosshair-label={l.tag} type="button" onClick={l.onClick} className={cls}>{body}</button>
               )
             })}
           </div>
