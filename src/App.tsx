@@ -62,7 +62,7 @@ const copy = (text: string) =>
 const paletteItems: CommandItem[] = [
   ...nav.map((n) => ({ id: `nav:${n.id}`, label: n.label, group: 'Jump to', icon: <Hash /> })),
   { id: 'call', label: 'Call my live voice agent', group: 'Actions', icon: <Phone />, keywords: ['phone', 'dial', PHONE_LABEL] },
-  { id: 'copy-email', label: 'Copy email address', group: 'Actions', icon: <Copy />, keywords: [EMAIL] },
+  { id: 'email', label: 'Email me', group: 'Actions', icon: <Mail />, keywords: ['email', 'mail'] },
   {
     id: 'resume', label: 'Request a resume', group: 'Actions', icon: <FileText />,
     children: [
@@ -79,7 +79,7 @@ function runCommand(item: CommandItem) {
   if (item.href) window.open(item.href, '_blank', 'noopener')
   else if (item.id.startsWith('nav:')) document.getElementById(item.id.slice(4).split('#')[0])?.scrollIntoView()
   else if (item.id === 'call') location.href = `tel:${PHONE}`
-  else if (item.id === 'copy-email') return copy(EMAIL)
+  else if (item.id === 'email') location.href = `mailto:${EMAIL}`
   else if (item.id.startsWith('resume:')) location.href = resumeHref(item.id.slice(7))
 }
 
@@ -260,7 +260,7 @@ function Hero() {
             <Mail className="size-4" /> Contact me
           </StarBorder>
           <Button size="lg" variant="outline" className="h-12 rounded-full bg-background/80 px-6" asChild>
-            <a href={`tel:${PHONE}`}><Phone className="text-coral" /> Call my AI voice agent</a>
+            <a href="#voice-ai"><Phone className="text-coral" /> Try my AI voice agent</a>
           </Button>
         </div>
 
@@ -473,7 +473,7 @@ function Experience() {
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div>
                     <h3 className="text-2xl font-semibold">{job.role}</h3>
-                    <p className="text-sm text-muted-foreground">{job.company} · {job.place}</p>
+                    <p className="text-sm text-muted-foreground">{job.company}</p>
                   </div>
                   <Badge variant="outline" className="border-mint/30 font-mono text-mint">{job.period}</Badge>
                 </div>
@@ -559,7 +559,7 @@ function Skills() {
 function Connect() {
   const ref = useRef<HTMLElement>(null)
   const links = [
-    { title: 'Copy email', tag: 'EMAIL', sub: EMAIL, icon: <Copy />, onClick: () => copy(EMAIL) },
+    { title: 'Email me', tag: 'EMAIL', sub: 'Opens your mail app', icon: <Mail />, href: `mailto:${EMAIL}` },
     { title: 'Request resume', tag: 'RESUME', sub: 'AI systems or DevOps track', icon: <Mail />, href: resumeHref() },
     { title: 'GitHub', tag: 'GITHUB', sub: 'github.com/chinmay-sh', icon: <ArrowUpRight />, href: GITHUB },
     { title: 'LinkedIn', tag: 'LINKEDIN', sub: 'linkedin.com/in/chinmay001', icon: <ArrowUpRight />, href: LINKEDIN },
@@ -581,8 +581,8 @@ function Connect() {
             badge="BITS Pilani · MTech"
             status="Open to opportunities"
             statusColor={MINT}
-            idLabel="Voice agent"
-            idValue={PHONE_LABEL}
+            idLabel="Focus"
+            idValue="AI systems · Infra"
             tint={CORAL}
             width={320}
             height={460}
@@ -603,10 +603,8 @@ function Connect() {
                 </>
               )
               const cls = 'group flex flex-col justify-between gap-6 rounded-2xl border bg-card/90 p-5 text-left transition hover:-translate-y-0.5 hover:border-coral/40 active:scale-[0.98]'
-              return l.href ? (
+              return (
                 <a key={l.title} data-crosshair-label={l.tag} href={l.href} className={cls} {...(l.href.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>{body}</a>
-              ) : (
-                <button key={l.title} data-crosshair-label={l.tag} type="button" onClick={l.onClick} className={cls}>{body}</button>
               )
             })}
           </div>

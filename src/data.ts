@@ -75,7 +75,7 @@ export const projects: {
     title: 'Voice Resume Agent',
     badge: 'Live telephony',
     stack: 'Python · LiveKit Agents · Gemini Live · SIP',
-    desc: `A phone agent that answers questions about my background, live on ${PHONE_LABEL}.`,
+    desc: `A phone agent that answers questions about my background, live on a real phone line.`,
     bullets: [
       'Realtime speech-to-speech on Gemini Live, with interruption handling and ai-coustics audio enhancement.',
       'A gatekeeper agent detects English, Hindi or Hinglish, then hands the call to a specialist agent; the language carries over.',
@@ -194,8 +194,7 @@ export const experience = [
   {
     role: 'Systems Analyst III',
     company: 'ZEMA Global Data Corporation',
-    place: 'Richmond, BC, Canada',
-    period: 'Sep 2021 — Sep 2023',
+    period: '2021 — 2023',
     bullets: [
       'Built an automated UI and end-to-end test system (Vue.js, Python, Selenium Grid) as containerized microservices on Kubernetes with Helm.',
       'Set up GitOps CI/CD with Jenkins and ArgoCD, cutting manual QA regression cycles and speeding up releases.',
@@ -210,8 +209,7 @@ export const experience = [
   {
     role: 'Network & IT Administrator',
     company: 'Secure Defence Corporation',
-    place: 'Richmond, BC, Canada',
-    period: 'Jan 2021 — Sep 2021',
+    period: '2021',
     bullets: [
       'Designed a multi-WAN failover network on PfSense for continuous remote camera monitoring.',
       'Provisioned and hardened 20+ bare-metal servers and workstations: OS installs, VLANs, automated backups.',
@@ -235,7 +233,7 @@ export const education = [
   {
     degree: 'MTech, Software Systems',
     school: 'BITS Pilani',
-    period: '2024 — Nov 2026',
+    period: '2024 — 2026',
     note: 'Coursework in AI, machine learning and advanced cloud architecture.',
   },
   {
