@@ -1,7 +1,7 @@
 import { Suspense, lazy, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react'
 import {
-  Activity, ArrowRight, Clock, Rocket, ShieldCheck, Zap, ArrowUpRight, AudioLines, BrainCircuit, Cloud, Code2, Copy, FileText, Hash, Mail, Phone, Workflow,
+  Activity, ArrowRight, Clock, Rocket, ShieldCheck, Zap, ArrowUpRight, Menu, X, AudioLines, BrainCircuit, Cloud, Code2, Copy, FileText, Hash, Mail, Phone, Workflow,
 } from 'lucide-react'
 import { toast } from 'sonner'
 
@@ -161,14 +161,22 @@ function Nav() {
     return () => io.disconnect()
   }, [])
 
+  const [open, setOpen] = useState(false)
+  useEffect(() => {
+    if (!open) return
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false)
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [open])
+
   return (
     <header className="fixed inset-x-0 top-3 z-50 px-3">
-      <nav aria-label="Main" className="mx-auto flex max-w-5xl items-center gap-2 rounded-full border bg-background/60 py-1.5 pr-1.5 pl-4 shadow-2xl shadow-black/40 backdrop-blur-md">
+      <nav aria-label="Main" className="relative mx-auto flex max-w-5xl items-center gap-2 rounded-full border bg-background/60 py-1.5 pr-1.5 pl-4 shadow-2xl shadow-black/40 backdrop-blur-md">
         <a href="#top" className="flex shrink-0 items-center gap-2 font-mono text-sm" aria-label="Chinmay Sharma, home">
           <span className="size-2.5 rotate-45 rounded-[3px] bg-coral shadow-[0_0_12px_#ff6363]" />
-          <span className="hidden sm:inline">chinmay.sh</span>
+          <span>chinmay.sh</span>
         </a>
-        <ul className="mx-auto flex min-w-0 overflow-x-auto [scrollbar-width:none]">
+        <ul className="mx-auto hidden min-w-0 md:flex">
           {nav.map((n) => (
             <li key={n.id} className="relative">
               <a
@@ -184,9 +192,32 @@ function Nav() {
             </li>
           ))}
         </ul>
-        <Button size="sm" className="shrink-0 rounded-full" asChild>
-          <a href={resumeHref()}><Mail /> <span className="hidden sm:inline">Hire me</span></a>
+        <Button size="sm" className="ml-auto shrink-0 rounded-full md:ml-0" asChild>
+          <a href="#connect"><Mail /> Contact</a>
         </Button>
+        <Button
+          size="icon" variant="ghost" className="size-8 shrink-0 rounded-full md:hidden"
+          aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open} aria-controls="mobile-nav"
+          onClick={() => setOpen(!open)}
+        >
+          {open ? <X /> : <Menu />}
+        </Button>
+        {open && (
+          <ul id="mobile-nav" className="absolute inset-x-0 top-full mt-2 grid gap-1 rounded-3xl border bg-background/95 p-2 shadow-2xl shadow-black/40 backdrop-blur-md md:hidden">
+            {nav.map((n) => (
+              <li key={n.id}>
+                <a
+                  href={`#${n.id}`}
+                  onClick={() => setOpen(false)}
+                  aria-current={active === n.id}
+                  className="block rounded-2xl px-4 py-3 text-muted-foreground transition-colors hover:text-foreground aria-[current=true]:bg-accent aria-[current=true]:text-foreground"
+                >
+                  {n.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        )}
       </nav>
     </header>
   )
@@ -225,8 +256,8 @@ function Hero() {
         </p>
 
         <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
-          <StarBorder as="a" href={resumeHref()} color={CORAL} radius={999} className="text-sm">
-            <Mail className="size-4" /> Hire me
+          <StarBorder as="a" href="#connect" color={CORAL} radius={999} className="text-sm">
+            <Mail className="size-4" /> Contact me
           </StarBorder>
           <Button size="lg" variant="outline" className="h-12 rounded-full bg-background/80 px-6" asChild>
             <a href={`tel:${PHONE}`}><Phone className="text-coral" /> Call my AI voice agent</a>
@@ -277,7 +308,7 @@ function Telemetry() {
       id="telemetry" accent={AMBER} eyebrow="01 · Telemetry" title="Shipping, measured."
       sub={`${totalContribs.toLocaleString('en-US')} GitHub contributions in the last year, refreshed daily. Spin the terrain, scrub the chart.`}
     >
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <ActivityTerrain className="min-w-0 max-w-none lg:col-span-2" data={counts} endDate={activity[activity.length - 1].date} title="GitHub activity" />
         <MetricCard
           className="min-w-0 max-w-none"
@@ -373,7 +404,7 @@ function VoiceAI() {
       id="voice-ai" accent={SKY} eyebrow="03 · Real-time telephony" title="An AI agent on a real phone line"
       sub="The phone network wired to low-latency AI: SIP trunking, WebRTC audio and conversation design. It's live. Call it."
     >
-      <div className="grid gap-4 lg:grid-cols-[1.1fr_1fr]">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1.1fr_1fr]">
         <div className={cn(glass, 'flex flex-col justify-between gap-8')}>
           <div className="flex items-center justify-between font-mono text-xs text-sky-200/70">
             <span>Production testline</span>
@@ -459,7 +490,7 @@ function Experience() {
       </ol>
 
       <h3 id="education" className="mt-24 mb-6 font-mono text-xs tracking-[0.25em] text-mint uppercase">Education</h3>
-      <AnimatedContent stagger={0.12} distance={30} className="grid gap-4 md:grid-cols-2">
+      <AnimatedContent stagger={0.12} distance={30} className="grid grid-cols-1 gap-4 md:grid-cols-2">
         {education.map((e) => (
           <div key={e.degree} className={cn(glass, 'space-y-2')}>
             <Badge variant="outline" className="border-mint/30 font-mono text-mint">{e.period}</Badge>
@@ -493,7 +524,7 @@ function Skills() {
           className="max-w-full"
         />
       </div>
-      <div className="grid justify-items-center gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid grid-cols-1 justify-items-center gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {skills.map((s, i) => (
           <FlipCard
             key={s.title}
@@ -541,14 +572,14 @@ function Connect() {
         <p className="absolute inset-0 grid place-items-center text-center text-7xl leading-[0.9] font-extrabold tracking-tight sm:text-9xl">LET'S<br />BUILD.</p>
       </Backdrop>
 
-      <ScrollFade className="relative mx-auto -mt-16 grid max-w-6xl items-center gap-10 px-4 pb-28 sm:px-6 lg:grid-cols-[auto_1fr]">
+      <ScrollFade className="relative mx-auto -mt-16 grid max-w-6xl grid-cols-1 items-center gap-10 px-4 pb-28 sm:px-6 lg:grid-cols-[auto_1fr]">
         <div className="flex justify-center">
           <Suspense fallback={<div className="h-[460px] w-[320px] rounded-3xl border bg-card" />}>
           <ReflectiveCard
             name="Chinmay Sharma"
             role="AI Systems Engineer"
             badge="BITS Pilani · MTech"
-            status="Available to hire"
+            status="Open to opportunities"
             statusColor={MINT}
             idLabel="Voice agent"
             idValue={PHONE_LABEL}
@@ -563,7 +594,7 @@ function Connect() {
           <h2 className="text-4xl font-semibold tracking-tight text-balance sm:text-5xl">
             Need someone who can take it from idea to production? Let's talk.
           </h2>
-          <div className="mt-8 grid gap-3 sm:grid-cols-2">
+          <div className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-2">
             {links.map((l) => {
               const body = (
                 <>
