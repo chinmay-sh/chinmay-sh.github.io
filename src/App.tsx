@@ -36,17 +36,13 @@ import {
 import activity from '@/github-activity.json'
 
 const load = {
-  FluidGlass: () => import('@/components/FluidGlass'),
-  Hyperspeed: () => import('@/components/Hyperspeed'),
-  Lightfall: () => import('@/components/Lightfall'),
+  Dither: () => import('@/components/Dither'),
   Ferrofluid: () => import('@/components/Ferrofluid'),
   Lightning: () => import('@/components/Lightning'),
   ReflectiveCard: () => import('@/components/ReflectiveCard'),
   SoftAurora: () => import('@/components/SoftAurora'),
 }
-const FluidGlass = lazy(load.FluidGlass)
-const Hyperspeed = lazy(load.Hyperspeed)
-const Lightfall = lazy(load.Lightfall)
+const Dither = lazy(load.Dither)
 const Ferrofluid = lazy(load.Ferrofluid)
 const Lightning = lazy(load.Lightning)
 const ReflectiveCard = lazy(load.ReflectiveCard)
@@ -200,7 +196,7 @@ function Hero() {
   return (
     <section id="top" className="relative isolate flex min-h-svh items-center overflow-hidden">
       <Backdrop fade={false}>
-        <Lightfall colors={[CORAL, '#ffffff', '#ff9a6b']} backgroundColor="#3a1416" speed={0.3} density={0.6} holdToWarp={false} dpr={1} />
+        <Lightning color={SKY} bolts={2} spread={0.6} intensity={0.8} opacity={0.55} dpr={1} />
       </Backdrop>
       <div className="pointer-events-none absolute inset-x-0 bottom-0 -z-[5] h-1/3 bg-gradient-to-b from-transparent to-background" />
 
@@ -280,7 +276,6 @@ function Telemetry() {
     <Section
       id="telemetry" accent={AMBER} eyebrow="01 · Telemetry" title="Shipping, measured."
       sub={`${totalContribs.toLocaleString('en-US')} GitHub contributions in the last year, refreshed daily. Spin the terrain, scrub the chart.`}
-      bg={<Hyperspeed tailColors={[CORAL, AMBER]} headColors={['#ffffff', SKY]} poleColors={[SKY]} interactive={false} />}
     >
       <div className="grid gap-4 lg:grid-cols-2">
         <ActivityTerrain className="min-w-0 max-w-none lg:col-span-2" data={counts} endDate={activity[activity.length - 1].date} title="GitHub activity" />
@@ -377,7 +372,6 @@ function VoiceAI() {
     <Section
       id="voice-ai" accent={SKY} eyebrow="03 · Real-time telephony" title="An AI agent on a real phone line"
       sub="The phone network wired to low-latency AI: SIP trunking, WebRTC audio and conversation design. It's live. Call it."
-      bg={<Lightning color={SKY} bolts={2} spread={0.6} intensity={0.8} opacity={0.55} dpr={1} />}
     >
       <div className="grid gap-4 lg:grid-cols-[1.1fr_1fr]">
         <div className={cn(glass, 'flex flex-col justify-between gap-8')}>
@@ -543,7 +537,8 @@ function Connect() {
     <section id="connect" ref={ref} className="relative isolate overflow-hidden">
       <Crosshair containerRef={ref} color={CORAL} opacity={0.5} />
       <Backdrop className="relative z-0 h-[60svh] min-h-[380px]">
-        <FluidGlass text={"LET'S\nBUILD."} textColor="#ffffff" fontWeight={800} shape="torus" color={CORAL} maxDevicePixelRatio={1.5} />
+        <Dither waveColor={CORAL} backgroundColor="#07080a" colorNum={4} pixelSize={3} waveSpeed={0.04} intro={false} dpr={1} />
+        <p className="absolute inset-0 grid place-items-center text-center text-7xl leading-[0.9] font-extrabold tracking-tight sm:text-9xl">LET'S<br />BUILD.</p>
       </Backdrop>
 
       <ScrollFade className="relative mx-auto -mt-16 grid max-w-6xl items-center gap-10 px-4 pb-28 sm:px-6 lg:grid-cols-[auto_1fr]">
